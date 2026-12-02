@@ -7,8 +7,9 @@ from sklearn.metrics  import f1_score
 from sklearn.metrics import roc_curve
 import matplotlib.pyplot as plt
 
-y_act = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1])
-y_pred = np.array([0, 1, 1, 0, 1, 1, 1, 0, 0])
+y_act = np.array([1, 0, 1, 1, 0, 1, 0])
+y_pred = np.array([0, 1, 1, 0, 1, 1, 1])
+y_score = np.array([0.1, 0.3, 0.4, 0.9, 0.1, 0.2, 0.6])
 
 def calc_TP(y_act: np.ndarray[int], y_pred: np.ndarray[int]) -> int:
     TP = 0
@@ -116,7 +117,21 @@ def f1_score_our(y_act: np.ndarray[int], y_pred: np.ndarray[int],) -> int:
 print(f1_score_our(y_act, y_pred))
 print(f1_score(y_act, y_pred))
 
-TPR, FPR, _ =  roc_curve(y_act, y_pred)
+TPR, FPR, _ =  roc_curve(y_act, y_score)
 
 plt.plot( FPR, TPR)
 plt.show()
+
+def compute_roc_curve(y_act:np.ndarray[int], y_score: np.ndarray[float]) -> tuple[float]:
+    y_pred = []
+    thresshold = 0.1
+    for elem in y_score:
+        if elem > thresshold:
+            y_pred.append(1)
+        else:
+            y_pred.append(0)
+    TPR = recall(y_act, y_pred)
+    FPR = calc_FP(y_act, y_pred)/ (calc_TN(y_act, y_pred) + calc_FP(y_act, y_pred))
+    return thresshold, TPR, FPR
+
+print(compute_roc_curve(y_act, y_score))
